@@ -7,6 +7,28 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.14.0] - 2026-12-10
+### Added
+- Support for the SCANOSS v3 scan API (`POST /v3/wfp/scan`), selected per `Scanner` with `apiVersion`:
+  `AUTO` (default) uses v3 only with an API key (`--key` or `SCANOSS_API_KEY`) against the hosted SCANOSS
+  API (the default URL or a `*.scanoss.com` host), and v2 otherwise: the free OSSKB (`api.osskb.org`) and
+  self-hosted or custom servers keep v2 unless `V3` is set; `V2` and `V3` force one. The CLI takes `--api-version`.
+- v3 scans upload the fingerprints in blocks (`X-Scan-Id`, `Content-Range`; a block over the server's file
+  limit is re-split) and poll the scan session until it completes, then look up declared licenses
+  (`/v3/licenses`), file license evidence (`/v3/license/evidence`) and copyright evidence
+  (`/v3/copyright/evidence`) for the matched components. Results keep the v2 JSON shape, so callers need no change.
+- BOM `include` and `ignore` rules and the `ranking_threshold` setting are applied client-side on v3 (the v3
+  API takes no SBOM context): a match an include rule claims leads its file with `"status": "identified"`;
+  other matches are `"pending"`. Files a path-scoped include rule applies to whose candidates miss the
+  declared component are scanned again with every candidate (`max_components=all`); project-wide include rules
+  choose among the returned candidates only. `remove`/`replace` rules run as before.
+- `maxComponents` (CLI `--max-components`): candidates per match on v3; defaults to 5 when the BOM has include rules.
+- CRC64 (CRC-64/XZ) file keys in WFPs (`Winnowing.fileHashType(FileHashType.CRC64)`), used for v3 scans,
+  which key files by CRC64. MD5 stays the default for v2. `fh2` is not emitted with CRC64.
+- `SCANOSS-Notice` response header support on v2 and v3: each distinct notice (sanitised, at most 10 lines
+  and 1000 characters) goes to the `noticeHandler` callback, or is logged as a warning.
+- Dependency on `com.scanoss:scanoss-api-types`, the generated v3 API models.
+
 ## [0.13.1] - 2026-07-01
 ### Added
 - Added support to load a SCANOSS API key from an environment variable (`SCANOSS_API_KEY`) if available.
@@ -157,3 +179,4 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 [0.12.1]: https://github.com/scanoss/scanoss.java/compare/v0.12.0...v0.12.1
 [0.13.0]: https://github.com/scanoss/scanoss.java/compare/v0.12.1...v0.13.0
 [0.13.1]: https://github.com/scanoss/scanoss.java/compare/v0.13.0...v0.13.1
+[0.14.0]: https://github.com/scanoss/scanoss.java/compare/v0.13.1...v0.14.0

@@ -44,6 +44,27 @@ public class Test {
 }
 ```
 
+### API versions (v2 and v3)
+
+With an API key (`apiKey(...)` or `SCANOSS_API_KEY`) and a server other than the free OSSKB, the
+`Scanner` uses the SCANOSS v3 scan API; without a key, or against `api.osskb.org`, it uses v2
+(`/scan/direct`). Force one with `apiVersion(ApiVersion.V2)` / `apiVersion(ApiVersion.V3)`
+(CLI: `--api-version`). Results have the same JSON shape on both, so code reading them does not change.
+
+```java
+Scanner scanner = Scanner.builder()
+        .apiKey(System.getenv("SCANOSS_API_KEY"))     // v3 on api.scanoss.com
+        .settings(ScanossSettings.createFromPath(Path.of("scanoss.json")))
+        .noticeHandler(notice -> System.err.println("SCANOSS: " + notice))
+        .build();
+List<String> results = scanner.scanFolder("src");
+```
+
+On v3, BOM `include`/`ignore` rules and the ranking threshold are applied by the library (a match an
+include rule claims comes back with `"status": "identified"`), and licenses and copyrights are looked
+up for the matched components. Server notices (the `SCANOSS-Notice` header) go to `noticeHandler`, or
+to the log when none is set.
+
 ### CLI
 
 The package also ships with a sample CLI. It can be run using the example script [scanoss-cli.sh](scanoss-cli.sh):

@@ -33,8 +33,6 @@ import lombok.Builder;
 import lombok.Getter;
 import lombok.extern.slf4j.Slf4j;
 import okhttp3.*;
-import okhttp3.tls.Certificates;
-import okhttp3.tls.HandshakeCertificates;
 
 import java.io.IOException;
 import java.nio.charset.StandardCharsets;
@@ -43,6 +41,7 @@ import java.net.Proxy;
 import java.time.Duration;
 import java.util.*;
 import java.util.concurrent.TimeUnit;
+import java.util.function.Consumer;
 
 import static com.scanoss.ScanossConstants.DEFAULT_HTTP_RETRY_LIMIT;
 import static com.scanoss.ScanossConstants.DEFAULT_TIMEOUT;
@@ -74,12 +73,15 @@ public class ScanApi {
     private Proxy proxy; // Proxy configuration
     private String baseUrl; // SCANOSS base API URI (to used instead of url)
     private ScanossSettings settings;
+    private Consumer<String> noticeHandler; // Receives each distinct SCANOSS-Notice (null: log it)
     @SuppressWarnings("unused")
     private ScanApi(String scanType, Duration timeout, Integer retryLimit, String url, String apiKey, String flags,
                     String sbomType, String sbom,
                     OkHttpClient okHttpClient, Map<String, String> headers, String customCert,
-                    Proxy proxy, String baseUrl, ScanossSettings settings) {
+                    Proxy proxy, String baseUrl, ScanossSettings settings,
+                    Consumer<String> noticeHandler) {
         this.settings = settings;
+        this.noticeHandler = noticeHandler;
         this.scanType = scanType;
         this.timeout = timeout;
         this.retryLimit = retryLimit;
@@ -97,25 +99,7 @@ public class ScanApi {
         } else if (url == null || url.isEmpty()) {
             this.url = DEFAULT_SCAN_URL;  // Default free SCANOSS endpoint
         }
-        if (okHttpClient == null) {
-            OkHttpClient.Builder okBuilder = new OkHttpClient.Builder();
-            okBuilder.callTimeout(this.timeout);  // Set default timeout
-            okBuilder.readTimeout(Duration.ZERO);  // No read timeout; overall request is bounded by callTimeout
-            // Build the HTTP client with a custom certificate (ignoring hostname verification)
-            if (customCert != null && ! customCert.isEmpty()) {
-                HandshakeCertificates certificates = new HandshakeCertificates.Builder()
-                        .addTrustedCertificate(Certificates.decodeCertificatePem(customCert))
-                        .build();
-                okBuilder.hostnameVerifier((hostname, session) -> true);
-                okBuilder.sslSocketFactory(certificates.sslSocketFactory(), certificates.trustManager());
-            }
-            if (proxy != null) {
-                okBuilder.proxy(proxy);
-            }
-            this.okHttpClient = okBuilder.build();
-        } else {
-            this.okHttpClient = okHttpClient;
-        }
+        this.okHttpClient = HttpClients.build(okHttpClient, this.timeout, customCert, proxy, noticeHandler);
         this.headers = Objects.requireNonNullElseGet(headers, () -> new HashMap<>(2));
         // Add the user agent to the headers if it's not already there
         if (!this.headers.containsKey("user-agent")) {
