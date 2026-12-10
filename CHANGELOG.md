@@ -7,7 +7,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
-## [0.14.0] - Unreleased
+## [0.14.0] - 2026-12-10
 ### Added
 - Support for the SCANOSS v3 scan API (`POST /v3/wfp/scan`), selected per `Scanner` with `apiVersion`:
   `AUTO` (default) uses v3 only with an API key (`--key` or `SCANOSS_API_KEY`) against the hosted SCANOSS
@@ -179,3 +179,4 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 [0.12.1]: https://github.com/scanoss/scanoss.java/compare/v0.12.0...v0.12.1
 [0.13.0]: https://github.com/scanoss/scanoss.java/compare/v0.12.1...v0.13.0
 [0.13.1]: https://github.com/scanoss/scanoss.java/compare/v0.13.0...v0.13.1
+[0.14.0]: https://github.com/scanoss/scanoss.java/compare/v0.13.1...v0.14.0
