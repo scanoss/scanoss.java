@@ -24,6 +24,7 @@ package com.scanoss;
 
 import com.scanoss.exceptions.WinnowingException;
 import com.scanoss.utils.Hpsm;
+import com.scanoss.utils.Crc64;
 import com.scanoss.utils.WinnowingUtils;
 import lombok.*;
 import lombok.extern.slf4j.Slf4j;
@@ -85,6 +86,8 @@ public class Winnowing {
     private int skipHeadersLimit = 0; // Maximum number of header lines to skip (0 = auto-detect)
     @Builder.Default
     private Map<String, String> obfuscationMap = new ConcurrentHashMap<>();
+    @Builder.Default
+    private FileHashType fileHashType = FileHashType.MD5; // Whole-file key on the file= line (v2: MD5, v3: CRC64)
 
     /**
      * Resolves the real file path for a given obfuscated path.
@@ -150,16 +153,19 @@ public class Winnowing {
             throw new WinnowingException("Filename cannot be empty for WFP");
         }
         char[] fileContents = (new String(contents, Charset.defaultCharset())).toCharArray();
-        String fileMD5 = DigestUtils.md5Hex(contents);
+        boolean crc64 = fileHashType == FileHashType.CRC64;
+        String fileHash = crc64 ? Crc64.hex(contents) : DigestUtils.md5Hex(contents);
         StringBuilder wfpBuilder = new StringBuilder();
 
         if (obfuscate) {
             filename = obfuscateFilePath(filename);
         }
 
-        wfpBuilder.append(String.format("file=%s,%d,%s\n", fileMD5, contents.length, filename));
+        wfpBuilder.append(String.format("file=%s,%d,%s\n", fileHash, contents.length, filename));
 
-        String fh2 = WinnowingUtils.calculateOppositeLineEndingHash(contents);
+        // fh2 is an MD5 of the file with the opposite line endings: a v2 (MD5-keyed) lookup.
+        // A CRC64-keyed (v3) WFP leaves it out, as the v3 clients do.
+        String fh2 = crc64 ? null : WinnowingUtils.calculateOppositeLineEndingHash(contents);
         if (fh2 != null){
             wfpBuilder.append(String.format("fh2=%s\n",fh2));
         }

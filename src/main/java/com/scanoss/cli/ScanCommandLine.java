@@ -127,6 +127,12 @@ class ScanCommandLine implements Runnable {
     @picocli.CommandLine.Option(names = {"--skip-headers-limit"}, description = "Skip limit for license headers (0 = unset, applies locally)")
     private int skipHeadersLimit = 0;
 
+    @picocli.CommandLine.Option(names = {"--api-version"}, description = "Scan API to use: AUTO (default: v2 for api.osskb.org or without a key, v3 otherwise), V2 or V3", arity = "1")
+    private com.scanoss.rest.ApiVersion apiVersion = com.scanoss.rest.ApiVersion.AUTO;
+
+    @picocli.CommandLine.Option(names = {"--max-components"}, description = "v3 only: candidate components returned per match (e.g. 5, all; default: 5 with BOM include rules, else server default)")
+    private String maxComponents;
+
     @picocli.CommandLine.Parameters(arity = "1", description = "file/folder to scan")
     private String fileFolder;
 
@@ -198,6 +204,7 @@ class ScanCommandLine implements Runnable {
         }
         scanner = Scanner.builder().skipSnippets(skipSnippets).allFolders(allFolders).allExtensions(allExtensions)
                 .hiddenFilesFolders(allHidden).numThreads(numThreads).url(apiUrl).apiKey(apiKey)
+                .apiVersion(apiVersion).maxComponents(maxComponents)
                 .retryLimit(retryLimit).timeout(Duration.ofSeconds(timeoutLimit)).scanFlags(scanFlags)
                 .snippetLimit(snippetLimit).customCert(caCertPem).proxy(proxy).hpsm(enableHpsm)
                 .settings(settings).obfuscate(obfuscate)
