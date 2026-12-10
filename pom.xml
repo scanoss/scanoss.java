@@ -40,7 +40,7 @@
         <project.build.sourceEncoding>UTF-8</project.build.sourceEncoding>
         <slf4jVersion>2.0.17</slf4jVersion>
         <!-- Generated v3 API models (scanoss.api sdk/java); same version as the API tag that published them. -->
-        <scanossApiTypesVersion>0.67.0</scanossApiTypesVersion>
+        <scanossApiTypesVersion>0.68.0</scanossApiTypesVersion>
         <native.maven.plugin.version>0.9.13</native.maven.plugin.version>
         <exec.mainClass>com.scanoss.cli.CommandLine</exec.mainClass>
     </properties>
