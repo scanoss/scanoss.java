@@ -127,7 +127,7 @@ class ScanCommandLine implements Runnable {
     @picocli.CommandLine.Option(names = {"--skip-headers-limit"}, description = "Skip limit for license headers (0 = unset, applies locally)")
     private int skipHeadersLimit = 0;
 
-    @picocli.CommandLine.Option(names = {"--api-version"}, description = "Scan API to use: AUTO (default: v2 for api.osskb.org or without a key, v3 otherwise), V2 or V3", arity = "1")
+    @picocli.CommandLine.Option(names = {"--api-version"}, description = "Scan API to use: AUTO (default: v3 with a key on the hosted *.scanoss.com API, v2 otherwise), V2 or V3", arity = "1")
     private com.scanoss.rest.ApiVersion apiVersion = com.scanoss.rest.ApiVersion.AUTO;
 
     @picocli.CommandLine.Option(names = {"--max-components"}, description = "v3 only: candidate components returned per match (e.g. 5, all; default: 5 with BOM include rules, else server default)")

@@ -27,8 +27,10 @@ package com.scanoss.rest;
  */
 public enum ApiVersion {
     /**
-     * Pick from the URL and key: the free OSSKB ({@code api.osskb.org}) has no v3, so it gets
-     * {@link #V2}; any other server with an API key gets {@link #V3}; no key gets {@link #V2}.
+     * Pick from the URL and key: {@link #V3} only with an API key against the hosted SCANOSS API (no URL,
+     * i.e. the default, or a {@code *.scanoss.com} host); everything else gets {@link #V2}: the free OSSKB
+     * ({@code api.osskb.org}) has no v3, and a self-hosted or custom server may not have it either, so it
+     * keeps the protocol it had before v3 existed unless {@link #V3} is asked for explicitly.
      */
     AUTO,
     /** {@code POST /scan/direct}: the engine resolves identify/ignore context and returns licenses. */
@@ -38,6 +40,9 @@ public enum ApiVersion {
 
     /** Host of the free OSS knowledge base, which serves v2 only. */
     public static final String OSSKB_HOST = "api.osskb.org";
+
+    /** Domain of the hosted SCANOSS API, which serves v3. */
+    public static final String SCANOSS_DOMAIN = "scanoss.com";
 
     /**
      * Resolve {@link #AUTO} for a URL and key; other values are returned as they are.
@@ -50,9 +55,29 @@ public enum ApiVersion {
         if (this != AUTO) {
             return this;
         }
-        if (url != null && url.contains(OSSKB_HOST)) {
+        if (apiKey == null || apiKey.isBlank()) {
             return V2;
         }
-        return apiKey != null && !apiKey.isBlank() ? V3 : V2;
+        return url == null || url.isBlank() || isScanossHosted(url) ? V3 : V2;
+    }
+
+    /**
+     * Whether a URL points at the hosted SCANOSS API ({@code scanoss.com} or a subdomain of it).
+     *
+     * @param url API URL
+     * @return {@code true} for a {@code scanoss.com} host
+     */
+    static boolean isScanossHosted(String url) {
+        String host;
+        try {
+            host = java.net.URI.create(url.trim()).getHost();
+        } catch (IllegalArgumentException e) {
+            return false;
+        }
+        if (host == null) {
+            return false;
+        }
+        host = host.toLowerCase(java.util.Locale.ROOT);
+        return host.equals(SCANOSS_DOMAIN) || host.endsWith("." + SCANOSS_DOMAIN);
     }
 }

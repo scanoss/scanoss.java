@@ -131,9 +131,10 @@ public class Scanner {
     private Predicate<Path> fileFilter;
     private Predicate<Path> folderFilter;
     /**
-     * Which scan API to use. {@link ApiVersion#AUTO} (default) picks v2 for the free OSSKB
-     * ({@code api.osskb.org}) or when there is no API key, and v3 otherwise. Holds the resolved
-     * value ({@code V2} or {@code V3}) after construction.
+     * Which scan API to use. {@link ApiVersion#AUTO} (default) picks v3 with an API key against the
+     * hosted SCANOSS API (default URL or a {@code *.scanoss.com} host) and v2 otherwise (the free OSSKB,
+     * self-hosted or custom servers, no key). Holds the resolved value ({@code V2} or {@code V3}) after
+     * construction.
      */
     @Builder.Default
     private ApiVersion apiVersion = ApiVersion.AUTO;

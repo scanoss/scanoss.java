@@ -104,15 +104,25 @@ public class TestScannerV3 {
     }
 
     private Scanner.ScannerBuilder scanner(Bom bom, List<String> notices) {
-        return Scanner.builder().url(server.url("/scan/direct").toString()).apiKey("test-key")
+        return Scanner.builder().url(server.url("/scan/direct").toString()).apiKey("test-key").apiVersion(ApiVersion.V3)
                 .settings(ScanossSettings.builder().bom(bom).build()).noticeHandler(notices::add);
     }
 
     @Test
-    public void autoPicksV3WithAKeyAndV2ForTheOsskb() {
+    public void autoPicksV3OnlyWithAKeyOnTheHostedApi() {
+        // ApiVersion.resolve directly, so the result does not depend on SCANOSS_API_KEY in the environment.
+        assertEquals(ApiVersion.V3, ApiVersion.AUTO.resolve("https://api.scanoss.com/scan/direct", "k"));
+        assertEquals(ApiVersion.V3, ApiVersion.AUTO.resolve("https://uat.scanoss.com/", "k"));
+        assertEquals(ApiVersion.V3, ApiVersion.AUTO.resolve(null, "k"));
+        assertEquals(ApiVersion.V2, ApiVersion.AUTO.resolve("https://api.osskb.org/scan/direct", "k"));
+        assertEquals(ApiVersion.V2, ApiVersion.AUTO.resolve("https://scanoss.example.com/scan/direct", "k"));
+        assertEquals(ApiVersion.V2, ApiVersion.AUTO.resolve("http://localhost:8080/scan/direct", "k"));
+        assertEquals(ApiVersion.V2, ApiVersion.AUTO.resolve("https://notscanoss.com/", "k"));
+        assertEquals(ApiVersion.V2, ApiVersion.AUTO.resolve("https://api.scanoss.com/scan/direct", null));
+        assertEquals(ApiVersion.V2, ApiVersion.AUTO.resolve(null, " "));
+        assertEquals(ApiVersion.V3, ApiVersion.V3.resolve("http://localhost:8080/", null));
         assertEquals(ApiVersion.V3, Scanner.builder().url("https://api.scanoss.com/scan/direct").apiKey("k").build().getApiVersion());
         assertEquals(ApiVersion.V2, Scanner.builder().url("https://api.osskb.org/scan/direct").apiKey("k").build().getApiVersion());
-        assertEquals(ApiVersion.V2, Scanner.builder().build().getApiVersion());
         assertEquals(ApiVersion.V2, Scanner.builder().apiKey("k").apiVersion(ApiVersion.V2).build().getApiVersion());
         assertNull(Scanner.builder().apiKey("k").apiVersion(ApiVersion.V2).build().getScanApiV3());
     }

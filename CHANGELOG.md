@@ -10,8 +10,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ## [0.14.0] - Unreleased
 ### Added
 - Support for the SCANOSS v3 scan API (`POST /v3/wfp/scan`), selected per `Scanner` with `apiVersion`:
-  `AUTO` (default) uses v2 for the free OSSKB (`api.osskb.org`) or when there is no API key (`--key` or
-  `SCANOSS_API_KEY`), and v3 otherwise; `V2` and `V3` force one. The CLI takes `--api-version`.
+  `AUTO` (default) uses v3 only with an API key (`--key` or `SCANOSS_API_KEY`) against the hosted SCANOSS
+  API (the default URL or a `*.scanoss.com` host), and v2 otherwise: the free OSSKB (`api.osskb.org`) and
+  self-hosted or custom servers keep v2 unless `V3` is set; `V2` and `V3` force one. The CLI takes `--api-version`.
 - v3 scans upload the fingerprints in blocks (`X-Scan-Id`, `Content-Range`; a block over the server's file
   limit is re-split) and poll the scan session until it completes, then look up declared licenses
   (`/v3/licenses`), file license evidence (`/v3/license/evidence`) and copyright evidence
