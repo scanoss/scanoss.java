@@ -33,13 +33,23 @@ jobs:
     name: Package and upload package to Maven Central
     runs-on: ubuntu-latest
     env:
-          MAVEN_USERNAME: ${{ secrets.OSSRH_USER_TOKEN }}
-          MAVEN_PASSWORD: ${{ secrets.OSSRH_PWD_TOKEN }}
-          MAVEN_GPG_PASSPHRASE: ${{ secrets.GPG_PWD }}
           SCANOSS_API_KEY: ${{ secrets.SC_API_KEY }}
 
     steps:
       - uses: actions/checkout@v4
+
+      - name: Maven Central credentials from Bitwarden
+        # Read from Bitwarden Secrets Manager (project "Maven Central") with a
+        # read-only machine account. The ids are secret ids, not values.
+        uses: bitwarden/sm-action@1238aae8fc64b212641190a9227c8a734ab1a793 # v3.0.1
+        with:
+          access_token: ${{ secrets.BWS_ACCESS_TOKEN_RELEASE_PUBLISHER }}
+          cloud_region: eu
+          secrets: |
+            072509a4-8bf6-4acf-89ec-b5200078ba55 > MAVEN_USERNAME
+            b64eaa39-7fa5-4366-a5c5-b5200078c209 > MAVEN_PASSWORD
+            217a773e-0a70-48e3-9222-b5200078d15f > MAVEN_GPG_PASSPHRASE
+            60d2e6f5-fd40-4041-a701-b5200078c9a8 > GPG_SIGNING_KEY
 
       - name: Setup Java
         uses: actions/setup-java@v4
@@ -49,7 +59,7 @@ jobs:
           server-id: central
           server-username: MAVEN_USERNAME
           server-password: MAVEN_PASSWORD
-          gpg-private-key: ${{ secrets.GPG_SIGNING_KEY }}
+          gpg-private-key: ${{ env.GPG_SIGNING_KEY }}
           gpg-passphrase: MAVEN_GPG_PASSPHRASE
 
       - name: Package
